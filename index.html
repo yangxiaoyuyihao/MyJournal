@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fcfaf4">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>我的世界 · 生活手记</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css?v=people-page-1">
+  <link rel="stylesheet" href="editor.css?v=people-picker-2">
+  <link rel="stylesheet" href="family.css?v=profiles-1">
+  <script src="journal.js?v=profiles-1" defer></script>
+  <script src="family.js?v=profiles-1" defer></script>
+  <script src="editor.js?v=family-canvas-1" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4L8 20l-5 1zM14 6l4 4"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="persons" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 4 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>\n    <symbol id="network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10.5 7.5 6.5 15.4m7-7.9 4 7.9M8 18h8"/></symbol>
+    <symbol id="more" viewBox="0 0 24 24"><path stroke-width="3.8" d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></symbol>
+    <symbol id="bin" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6.5-2.5-10-1.5v14c3.5-1 7-.5 10 1.5 3-2 6.5-2.5 10-1.5v-14C18.5 3.5 15 4 12 6v14"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><circle cx="8" cy="9" r="1.6"/><path d="m3 17 4-3.5 4 3 5.5-6 5 5"/></symbol>
+    <symbol id="movie" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3.5v11L16 14z"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8m0-5v5h5m4-1v5l3.5 2"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="wrap bar">
+      <a class="brand" href="#notes" aria-label="我的世界，返回首页"><img src="mark.svg" alt="" width="50" height="45">我的世界</a>
+      <nav aria-label="主导航">
+        <a href="#notes"><svg><use href="#book"/></svg>手记</a>
+        <a href="#album"><svg><use href="#photo"/></svg>相册</a>
+        <a href="#videos"><svg><use href="#movie"/></svg>视频</a>
+        <a href="#people"><svg><use href="#persons"/></svg>人物</a>
+      </nav>
+      <div class="barActions">
+        <button id="find" aria-label="搜索手记" title="搜索手记 (/)"><svg><use href="#search"/></svg></button>
+        <button class="action" id="newNote" aria-label="写手记"><svg><use href="#plus"/></svg><span>写手记</span></button>
+        <button id="manage" aria-label="备份与回收站" title="备份与回收站"><svg><use href="#more"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <section id="startup" class="wrap empty" role="status">正在打开本机手记…</section>
+  <main hidden>
+    <section id="notes">
+      <div class="cover" hidden>
+        <div class="wrap spread">
+          <div class="story">
+            <div id="feature" aria-live="polite"></div>
+            <div class="controls">
+              <button class="circle" id="back" aria-label="上一则封面手记"><svg><use href="#left"/></svg></button>
+              <button class="circle" id="forward" aria-label="下一则封面手记"><svg><use href="#right"/></svg></button>
+              <span id="count"></span>
+            </div>
+          </div>
+          <div id="prints"></div>
+        </div>
+      </div>
+      <section class="wrap collection">
+        <div class="sectionhead">
+          <div class="collectionTitle">
+            <h2>时光轴</h2>
+            <label class="yearFilter"><select id="noteYear" aria-label="按年份筛选手记"></select><svg aria-hidden="true"><use href="#next"/></svg></label>
+            <label class="yearFilter"><select id="personFilter" aria-label="按人物筛选手记"><option value="">全部人物</option></select><svg aria-hidden="true"><use href="#next"/></svg></label>
+          </div>
+          <div id="filters" role="group" aria-label="按栏目筛选"></div>
+        </div>
+        <div id="personSummary" role="status" hidden></div>
+        <div id="notesStream">
+          <div id="timeline" aria-live="polite"></div>
+          <button id="moreNotes" class="loadMore" aria-controls="timeline" hidden>加载更多手记<span></span><svg aria-hidden="true"><use href="#next"/></svg></button>
+        </div>
+      </section>
+    </section>
+    <section id="album" class="wrap collection separate" hidden>
+      <div class="sectionhead">
+        <h1>相册</h1><span id="photoCount"></span>
+        <label class="yearFilter"><select id="albumYear" aria-label="按年份筛选照片"></select><svg aria-hidden="true"><use href="#next"/></svg></label>
+        <button class="mediaAdd" data-kind="images"><svg><use href="#plus"/></svg>添加照片</button>
+      </div>
+      <div id="photos"></div>
+      <button id="morePhotos" class="loadMore" aria-controls="photos" hidden>加载更多照片<span></span><svg aria-hidden="true"><use href="#next"/></svg></button>
+    </section>
+    <section id="videos" class="wrap collection separate" hidden>
+      <div class="sectionhead">
+        <h1>视频</h1><span id="videoCount"></span>
+        <label class="yearFilter"><select id="videoYear" aria-label="按年份筛选视频"></select><svg aria-hidden="true"><use href="#next"/></svg></label>
+        <button class="mediaAdd" data-kind="videos"><svg><use href="#plus"/></svg>添加视频</button>
+      </div>
+      <div id="reels"></div>
+    </section>
+    <section id="people" class="wrap collection" hidden>
+        <section id="peoplePanel" aria-label="人物关系网">
+          <div class="networkHead">
+            <h1>人物</h1>
+            <div class="relationModes" role="group" aria-label="关系网视图">
+              <button id="familyMode" aria-pressed="true">亲人</button>
+              <button id="sharedMode" aria-pressed="false">共同手记</button>
+            </div>
+            <div class="familyTools">
+              <button type="button" id="exportFamily" title="下载完整亲人关系图（PNG）"><svg aria-hidden="true"><use href="#download"/></svg>导出图片</button>
+              <button id="newPerson" aria-controls="personForm" aria-expanded="false"><svg aria-hidden="true"><use href="#plus"/></svg>添加人物</button>
+            </div>
+          </div>
+          <form id="personForm" aria-labelledby="personFormTitle" hidden>
+            <h2 id="personFormTitle">添加人物</h2>
+            <div id="personDetails">
+              <div class="personIdentity">
+                <label>称呼<input id="newPersonName" placeholder="输入姓名或称呼" autocomplete="off" maxlength="500" required></label>
+                <label>真实姓名<input id="personRealName" placeholder="选填" autocomplete="off" maxlength="500"></label>
+                <div class="personBirthday" role="group" aria-labelledby="birthdayTitle">
+                  <div class="birthdayHeading">
+                    <span id="birthdayTitle">生日</span>
+                    <span id="personAge" aria-live="polite"></span>
+                    <button id="clearBirthday" type="button" hidden>清除生日</button>
+                  </div>
+                  <div class="birthdayFields">
+                    <select id="birthdayCalendar" aria-label="生日历法">
+                      <option value="solar">公历</option><option value="lunar">农历</option>
+                    </select>
+                    <input id="solarBirthday" type="date" aria-label="公历生日">
+                    <div id="lunarBirthday" hidden>
+                      <input id="lunarYear" aria-label="农历年" type="number" min="1" inputmode="numeric" placeholder="年份">
+                      <select id="lunarMonth" aria-label="农历月"></select>
+                      <select id="lunarDay" aria-label="农历日"></select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p id="renameHint" hidden>改名会同步更新人物标签，手记原文不变。</p>
+              <div class="relationToolbar">
+                <h3>人物关联</h3>
+                <button id="addRelation" type="button"><svg aria-hidden="true"><use href="#plus"/></svg>添加关联</button>
+              </div>
+              <div id="relationHead" class="relationGrid" aria-hidden="true">
+                <span>关联人物</span><span>亲属关系</span><span>关系预览</span>
+              </div>
+              <div id="relationList"></div>
+              <p id="noRelations" hidden>暂无关联，保存后人物会单独显示在画布上。</p>
+              <template id="relationTemplate">
+                <div class="relationGrid relationRow">
+                  <select class="relationOf" aria-label="关联人物" required><option value="">选择人物</option></select>
+                  <select class="relationRole" aria-label="亲属关系" required><option value="">选择关系</option></select>
+                  <span class="relationPreview" aria-live="polite"></span>
+                  <button class="removeRelation" type="button" title="仅移除这条关联"><svg aria-hidden="true"><use href="#close"/></svg>移除</button>
+                </div>
+              </template>
+              <div id="aliasConflict" hidden>
+                <span id="aliasNotice" role="status"></span>
+                <label><input type="checkbox" id="releaseAlias" aria-describedby="aliasNotice"><span id="releaseLabel"></span></label>
+              </div>
+            </div>
+            <p id="deletePersonHint" hidden></p>
+            <div class="familyActions">
+              <button type="button" id="deletePerson" hidden><svg aria-hidden="true"><use href="#bin"/></svg>删除人物</button>
+              <span id="newPersonStatus" role="status"></span>
+              <button type="button" id="cancelPerson">取消</button>
+              <button type="submit" class="action" id="savePerson">保存人物</button>
+              <button type="button" id="confirmDeletePerson" aria-describedby="deletePersonHint" hidden>确认删除</button>
+            </div>
+          </form>
+          <div class="relationshipMap">
+            <div id="familyCanvasInfo" class="familyCanvasInfo" hidden>
+              <p>点卡片上的「＋」添加亲人，点名字看手记。拖动手柄自动对齐，按住 Alt 可自由移动。</p>
+              <span id="familyCanvasStatus" role="status"></span>
+            </div>
+            <p id="sharedHint" class="networkHint" hidden>点名字切换人物，点篇数查看两人的共同手记。</p>
+            <div id="networkView"></div>
+          </div>
+        </section>
+        <section class="peopleNotes" aria-labelledby="peopleHeading">
+          <div class="peopleHeading">
+            <h2 id="peopleHeading">人物手记</h2>
+            <span id="peopleTotals" role="status"></span>
+            <label class="yearFilter"><select id="peopleYear" aria-label="按年份筛选人物手记"></select><svg aria-hidden="true"><use href="#next"/></svg></label>
+          </div>
+          <div class="peopleFilters">
+            <details id="directoryPersonPicker" class="directoryPersonPicker">
+              <summary><span id="directoryPersonSelection">全部人物</span><svg aria-hidden="true"><use href="#next"/></svg></summary>
+              <div class="directoryPersonMenu">
+                <div class="directoryPersonMenuHeader">
+                  <button id="clearDirectoryPeople" type="button" aria-pressed="true">全部人物</button>
+                  <span id="directoryPersonTip">可多选</span>
+                </div>
+                <div id="directoryPersonOptions" role="group" aria-label="选择人物，多选查看共同手记"></div>
+              </div>
+            </details>
+          </div>
+          <div id="peopleStream"></div>
+        </section>
+    </section>
+  </main>
+  <footer class="wrap"><img src="mark.svg" alt="" width="34" height="30"><span>我的世界</span><button id="storage">备份与回收站</button><a href="#top">回到顶部 ↑</a></footer>
+  <dialog id="composer" aria-labelledby="formTitle">
+    <form id="editForm">
+      <header class="formbar"><h2 id="formTitle">写手记</h2><button type="button" class="circle" id="cancelEdit" aria-label="关闭编辑"><svg><use href="#close"/></svg></button></header>
+      <div class="sheet">
+        <label class="headline"><span>标题</span><input required autocomplete="off" id="title" maxlength="120" placeholder="给今天的故事起个名字" autofocus></label>
+        <div class="fieldGrid">
+          <label>日期<input type="date" id="date" max="9999-12-31"></label>
+          <label>栏目<select id="category"></select></label>
+          <label>地点<input id="place" maxlength="200" placeholder="去了哪里？"></label>
+          <div id="peoplePicker">
+            <label for="notePeopleTrigger" id="peopleLabel">涉及人物</label>
+            <button type="button" id="notePeopleTrigger" aria-labelledby="peopleLabel peopleValue" aria-expanded="false" aria-controls="peopleChoices">
+              <span id="peopleValue"></span><svg aria-hidden="true"><use href="#next"/></svg>
+            </button>
+            <div id="peopleChoices" role="group" aria-label="选择涉及人物，可多选" hidden>
+              <div class="peopleSearch">
+                <input id="peopleQuery" maxlength="500" autocomplete="off" placeholder="搜索或输入新名字" aria-label="搜索或输入新名字">
+                <button type="button" id="addPerson" disabled>添加</button>
+              </div>
+              <div id="peopleOptions"></div>
+              <p id="peopleHint" role="status"></p>
+              <div class="peopleActions">
+                <span id="peopleCount" aria-live="polite"></span>
+                <button type="button" id="clearPeople">清空</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <label>正文<textarea rows="4" id="text" maxlength="100000" placeholder="写下当时的情景和感受…"></textarea></label>
+        <section id="attachments">
+          <div class="attachHead"><strong>照片与视频</strong>
+            <button type="button" class="mediaAdd" id="addPhotos"><svg><use href="#photo"/></svg>添加照片</button>
+            <button type="button" class="mediaAdd" id="addVideos"><svg><use href="#movie"/></svg>添加视频</button>
+          </div>
+          <input type="file" multiple id="images" hidden accept=".jpg,.jpeg,.png,.gif,.webp,.avif">
+          <input type="file" multiple id="videosInput" hidden accept=".mp4,.m4v,.webm,.mov">
+          <div id="attachList"></div>
+          <p class="hint">可多选或拖入，保存时会复制到项目，原文件不受影响。前两张照片用于封面，视频推荐 MP4。</p>
+          <p id="fileError" role="alert"></p>
+        </section>
+      </div>
+      <div class="savebar">
+        <button type="button" class="danger" id="trashNote"><svg><use href="#bin"/></svg>移入回收站</button>
+        <span role="status" id="saveState"></span>
+        <button type="button" id="discard">取消</button>
+        <button type="submit" id="save" class="action">保存手记</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="attachTo" aria-labelledby="attachTitle" class="smallPanel">
+    <button class="circle close" aria-label="关闭"><svg><use href="#close"/></svg></button>
+    <h2 id="attachTitle">添加附件</h2>
+    <label>保存到哪篇手记？<select id="forEntry"></select></label>
+    <button id="pick" class="action">选择文件</button>
+  </dialog>
+  <dialog id="library" aria-label="备份与回收站" class="smallPanel">
+    <button class="circle close" aria-label="关闭"><svg><use href="#close"/></svg></button>
+    <h2>备份与回收站</h2>
+    <p id="summary"></p>
+    <a id="backup" class="action" href="/api/backup.zip" download><svg><use href="#download"/></svg>下载完整备份</a>
+    <p class="hint">包含手记、关联的原图和视频、回收站及启动程序。请将 ZIP 存到其他磁盘。恢复时先关闭服务，将备份解压到新文件夹，双击“打开我的世界.cmd”。</p>
+    <h3>回收站</h3>
+    <div id="trashList"></div>
+    <button type="button" id="stopServer">停止本机服务</button>
+  </dialog>
+  <div id="notice" hidden role="status"></div>
+  <dialog id="zoom" aria-label="照片大图">
+    <button class="circle close" aria-label="关闭大图" autofocus><svg><use href="#close"/></svg></button>
+    <button class="circle prev" aria-label="上一张"><svg><use href="#left"/></svg></button>
+    <figure id="full"></figure>
+    <button class="circle next" aria-label="下一张"><svg><use href="#right"/></svg></button>
+  </dialog>
+  <dialog id="finder" aria-label="搜索手记">
+    <div class="query"><svg><use href="#search"/></svg><input type="search" id="keyword" placeholder="搜索标题、描述、地点或人物" aria-label="搜索内容" autofocus><button class="circle close" aria-label="关闭搜索"><svg><use href="#close"/></svg></button></div>
+    <div id="results" aria-live="polite"></div>
+  </dialog>
+  <noscript>请启用浏览器脚本，或直接打开文件夹里的《原文摘录》。</noscript>
+</body>
+</html>
