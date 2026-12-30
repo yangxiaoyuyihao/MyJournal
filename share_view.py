@@ -12,7 +12,7 @@ import tempfile
 import server
 
 
-PORT = 18739
+PORT = server.VIEW_PORT
 COOKIE = '__Host-journal-view'
 KEY_FILE = Path(tempfile.gettempdir()) / f'journal-view-{PORT}.txt'
 ASSETS = {'journal.js', 'family.js', 'style.css', 'editor.css', 'family.css', 'lake.svg', 'mark.svg'}

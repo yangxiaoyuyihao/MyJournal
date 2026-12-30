@@ -353,8 +353,7 @@ async function start() {
   const initial=$('#startup');
   if (location.protocol==='file:') {
     initial.innerHTML='<img src="mark.svg" width="76" alt=""><h2>打开本机手记</h2>'+
-      '<p>请在同一文件夹中双击 <strong>打开我的世界.cmd</strong>，浏览器会自动打开手记。</p>'+
-      '<a class="action" href="http://127.0.0.1:18738/" rel="noreferrer">服务已启动，进入手记</a>';
+      '<p>请在同一文件夹中双击 <strong>打开我的世界.cmd</strong>，浏览器会自动打开这份手记。服务已启动时也可以再次双击。</p>';
     return;
   }
   try {

@@ -33,7 +33,7 @@ PREVIEW_SIZES = {'small': 224, 'large': 960}
 PREVIEW_LOCK = threading.Lock()
 DB = DATA / 'journal.sqlite3'
 STATIC = {'index.html', 'journal.js', 'editor.js', 'family.js', 'style.css', 'editor.css', 'family.css', 'mark.svg', 'lake.svg'}
-APP = STATIC | {'server.py', 'share_view.py', '打开我的世界.cmd', '使用说明.md', 'records.js'}
+APP = STATIC | {'server.py', 'share_view.py', '打开我的世界.cmd', '使用说明.md'}
 HOST = '127.0.0.1'
 MAX_META = 4 * 1024 * 1024
 TYPES = {'.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.png':'image/png', '.webp':'image/webp',
@@ -46,6 +46,27 @@ SIBLING_ROLES = ('哥哥', '姐姐', '弟弟', '妹妹')
 PARENT_ROLES = ('父亲', '母亲', '父母')
 RELATIVE_ROLES = (*PARENT_ROLES, '夫妻', '子女', *SIBLING_ROLES, '其他亲人')
 ORIGINALS = set()
+
+
+def local_settings():
+    path = DATA / 'config.json'
+    settings = json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else {}
+    if not isinstance(settings, dict) or settings.keys() - {'private', 'port', 'view_port'}:
+        raise ValueError('请检查 data/config.json 的配置项。')
+    private = settings.get('private', False)
+    port = settings.get('port', 18738)
+    view_port = settings.get('view_port', 18739)
+    if not isinstance(private, bool):
+        raise ValueError('data/config.json 中的 private 必须为 true 或 false。')
+    if port == view_port or any(type(p) is not int or not 1 <= p <= 65535 for p in (port, view_port)):
+        raise ValueError('编辑和只读端口须为 1 到 65535 之间的不同整数。')
+    if not private and (DATA / 'records.js').exists():
+        raise ValueError('检测到旧版私人文件，请先在 data/config.json 中设置 private 为 true。')
+    return private, port, view_port
+
+
+PRIVATE, PORT, VIEW_PORT = local_settings()
+SEED = (DATA if PRIVATE else ROOT) / 'records.js'
 
 
 class Problem(Exception):
@@ -71,24 +92,31 @@ def dump(value):
 
 
 def read_seed():
-    seed_text = (ROOT / 'records.js').read_text(encoding='utf-8')
-    seed = json.loads(seed_text.split('window.journal = ', 1)[1].strip().removesuffix(';'))
+    if PRIVATE and not SEED.exists():
+        seed = {'categories': ['生活', '感悟', '财富', '阅读'], 'entries': []}
+    else:
+        seed_text = SEED.read_text(encoding='utf-8-sig')
+        seed = json.loads(seed_text.split('window.journal = ', 1)[1].strip().removesuffix(';'))
     CATEGORIES[:] = seed['categories']
+    ORIGINALS.clear()
     ORIGINALS.update(m['src'] for n in seed['entries'] for k in ('images','videos') for m in n.get(k,[]))
     return seed
 
 
 def initialize(*, empty=False):
+    # 旧版私人文件只提供栏目和历史附件路径，手记和人物以本机数据库为准。
+    empty = empty or PRIVATE
     seed = read_seed()
     MEDIA.mkdir(parents=True, exist_ok=True)
     flag = DATA / 'initialized'
-    if flag.exists() and (not DB.exists() or not DB.stat().st_size):
+    existing = flag.exists() or (PRIVATE and SEED.exists())
+    if existing and (not DB.exists() or not DB.stat().st_size):
         raise RuntimeError('找不到原有手记库，请先检查 data 文件夹或从备份恢复。')
     with contextlib.closing(connect()) as db, db:
         db.execute('BEGIN IMMEDIATE')
         exists = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='notes'").fetchone()
         if not exists:
-            if flag.exists():
+            if existing:
                 raise RuntimeError('数据库缺少手记表，请从备份恢复。')
             db.execute('CREATE TABLE notes(id TEXT PRIMARY KEY, rev INTEGER NOT NULL, removed TEXT, body TEXT NOT NULL)')
             for n in ([] if empty else seed['entries']):
@@ -738,6 +766,8 @@ class Handler(BaseHTTPRequestHandler):
                 dst.row_factory=sqlite3.Row
                 snapshot=state(dst)
             files = {name:ROOT/name for name in APP | ORIGINALS | {'data/initialized'}}
+            if SEED.is_file():
+                files[SEED.relative_to(ROOT).as_posix()] = SEED
             files['data/journal.sqlite3']=target
             for note in snapshot['entries']+snapshot['trash']:
                 for item in note['images']+note['videos']:
@@ -752,6 +782,8 @@ class Handler(BaseHTTPRequestHandler):
             with zipfile.ZipFile(self.wfile,'w',allowZip64=True) as z:
                 for name,file in sorted(files.items()):
                     z.write(file, name)
+                if PRIVATE or (DATA / 'config.json').exists():
+                    z.writestr('data/config.json', dump(dict(private=PRIVATE, port=PORT, view_port=VIEW_PORT)))
                 z.writestr('手记导出.json',json.dumps(snapshot,ensure_ascii=False,indent=2))
 
 
@@ -768,7 +800,7 @@ class LocalJournal(ThreadingHTTPServer):
 def main():
     args = argparse.ArgumentParser()
     args.add_argument('--no-browser',action='store_true')
-    args.add_argument('--port',type=int,default=18738)
+    args.add_argument('--port',type=int,default=PORT)
     args.add_argument('--empty',action='store_true',help='仅首次建库时跳过示例数据，不清空已有内容')
     options = args.parse_args()
     instance = str(uuid.uuid5(uuid.NAMESPACE_URL, ROOT.as_uri()))
